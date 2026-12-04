@@ -1,0 +1,6 @@
+html, body { margin: 0; height: 100%; overflow: hidden; background: #05070D; color: #F0F4FA; font-family: system-ui, sans-serif; }
+#screen { display: block; width: 100vw; height: 100vh; height: 100dvh; touch-action: manipulation; user-select: none; }
+#rotate { display: none; }
+@media (orientation: portrait) and (max-width: 700px) {
+  #rotate { display: flex; position: fixed; inset: 0; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; background: #05070D; }
+}
