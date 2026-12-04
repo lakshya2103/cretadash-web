@@ -11,6 +11,7 @@ import { createPanel } from './ui/panel.js';
 import { openCustomise } from './ui/customise.js';
 import { openGarage } from './ui/garage.js';
 import { createApp } from './app.js';
+import { offline } from './pwa.js';
 
 const canvas = document.getElementById('screen'), ctx = canvas.getContext('2d');
 let storage = null; try { storage = window.localStorage; } catch { /* blocked */ }
@@ -102,4 +103,5 @@ function frame() {
   requestAnimationFrame(frame);
 }
 keepAwake();
+offline(document.getElementById('update'));
 requestAnimationFrame(frame);

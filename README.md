@@ -4,7 +4,7 @@ A landscape GPS speed cluster that runs in the browser. For passengers.
 
 **Works now:** tile pages (Glow and Classic, themes, backgrounds, customise), the six-dial cluster, GPS speed and trip figures, logbook (fuel, odometer, reminders, notes, spending, automatic trips), CSV export, backup and restore, weather.
 
-**Not yet:** install and offline use.
+**Install:** in Chrome or Edge use “Install app” or “Add to Home screen”; on iPhone use Safari’s Share → Add to Home Screen. After the first load it opens without internet (weather needs it).
 
 **Not possible in a browser:** car speed data, Android Auto, music, calendar. GPS stops if the tab is in the background.
 

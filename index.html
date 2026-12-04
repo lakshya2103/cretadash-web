@@ -8,12 +8,15 @@
 <meta name="theme-color" content="#05070D">
 <title>CretaDash</title>
 <link rel="icon" href="icons/icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <canvas id="screen" role="img" aria-label="CretaDash speed cluster. Keys: left and right change page, up and down change cluster style, G garage, C customise, D demo, N night, F full screen."></canvas>
 <div id="panel" role="dialog" aria-modal="true" hidden></div>
 <div id="rotate"><p>Turn your phone sideways.</p><p>CretaDash is for passengers and works in landscape.</p></div>
+<button id="update" type="button" hidden>New version ready. Tap to update.</button>
 <noscript><p>CretaDash needs JavaScript.</p></noscript>
 <script type="module" src="src/main.js"></script>
 </body>

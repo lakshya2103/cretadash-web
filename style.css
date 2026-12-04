@@ -17,3 +17,5 @@ button { cursor: pointer; } .primary { background: #12776B; border-color: #2DD4B
 .item { display: flex; gap: 8px; align-items: center; border-bottom: 1px solid #222A3D; padding: 8px 0; }
 .item > div { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
 small { color: #A7B0C2; } .warn { color: #F59E0B; min-height: 1.2em; }
+#update { position: fixed; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 3; }
+#update[hidden] { display: none; }

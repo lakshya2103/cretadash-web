@@ -25,7 +25,8 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - run: mkdir site && cp -r index.html style.css src icons site/
+      - run: mkdir site && cp -r index.html style.css manifest.webmanifest sw.js src icons site/
+      - run: sed -i "s/^const VERSION = 'dev';/const VERSION = '${GITHUB_SHA}';/" site/sw.js && grep -q "${GITHUB_SHA}" site/sw.js
       - uses: actions/upload-pages-artifact@v3
         with: { path: site }
       - id: deploy
