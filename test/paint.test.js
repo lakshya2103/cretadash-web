@@ -19,7 +19,7 @@ test('header keeps the passenger chip and says when there is no signal', () => {
 });
 test('returns tap targets for the dock, and for the picker when open', () => {
   const ids = s => drawCluster(stub().ctx, 1280, 640, { ...base, style: STYLES[0], ...s }).map(h => h.id);
-  assert.deepEqual(ids({}), ['style', 'demo', 'night', 'full']);
+  assert.deepEqual(ids({}), ['style', 'demo', 'night', 'full', 'home']);
   const p = ids({ pickerOpen: true }); assert.ok(p.includes('pick:HYPER') && p.includes('close') && p.includes('next') && !p.includes('demo'));
 });
 test('a message sits below the speed, clear of the header and dial top', () => {

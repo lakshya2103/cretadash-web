@@ -2,14 +2,14 @@
 
 A landscape GPS speed cluster that runs in the browser. For passengers.
 
-**Works now:** six cluster dials, GPS speed, trip, top and average speed, two-minute graph, heading, demo mode, night mode, full screen, screen kept awake where the browser allows.
+**Works now:** tile pages (Glow and Classic, themes, backgrounds, customise), the six-dial cluster, GPS speed and trip figures, logbook (fuel, odometer, reminders, notes, spending, automatic trips), CSV export, backup and restore, weather.
 
-**Not yet:** tile dashboard, logbook, weather, install and offline use.
+**Not yet:** install and offline use.
 
 **Not possible in a browser:** car speed data, Android Auto, music, calendar. GPS stops if the tab is in the background.
 
-**Privacy:** your location is used on your device only. Only the style and night settings are saved, in this browser.
+**Privacy:** your logbook and settings stay in this browser. The only data sent out is your position rounded to two decimals (about 1 km) to Open-Meteo, when a page has the Weather tile.
 
-Keys: `S` style, `D` demo, `N` night, `F` full screen, arrows change style.
+Keys: left and right change page, up and down change cluster style, `G` garage, `C` customise, `S` style picker, `D` demo, `N` night, `F` full screen.
 
 Test with `npm test`. Screenshots: `python3 tools/shots.py`.

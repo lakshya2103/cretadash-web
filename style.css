@@ -1,6 +1,19 @@
 html, body { margin: 0; height: 100%; overflow: hidden; background: #05070D; color: #F0F4FA; font-family: system-ui, sans-serif; }
 #screen { display: block; width: 100vw; height: 100vh; height: 100dvh; touch-action: manipulation; user-select: none; }
-#rotate { display: none; }
+#rotate { display: none; z-index: 2; }
 @media (orientation: portrait) and (max-width: 700px) {
   #rotate { display: flex; position: fixed; inset: 0; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; background: #05070D; }
 }
+#panel { position: fixed; inset: 0; overflow: auto; background: #0A0D15; padding: 0 16px 32px; user-select: text; }
+#panel[hidden] { display: none; }
+#panel header { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; background: #0A0D15; padding: 8px 0; }
+h1 { font-size: 20px; margin: 0; } h2 { font-size: 15px; color: #A7B0C2; margin: 18px 0 8px; }
+.body { max-width: 900px; margin: 0 auto; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin: 8px 0; }
+label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #A7B0C2; }
+input, select, button { font: inherit; font-size: 15px; color: #F0F4FA; background: #161C2B; border: 1px solid #323B52; border-radius: 10px; padding: 8px 12px; min-height: 42px; color-scheme: dark; }
+input[type=checkbox] { width: 24px; min-height: 42px; }
+button { cursor: pointer; } .primary { background: #12776B; border-color: #2DD4BF; } .danger { color: #FF9AA2; }
+.item { display: flex; gap: 8px; align-items: center; border-bottom: 1px solid #222A3D; padding: 8px 0; }
+.item > div { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
+small { color: #A7B0C2; } .warn { color: #F59E0B; min-height: 1.2em; }

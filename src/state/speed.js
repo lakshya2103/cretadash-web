@@ -20,5 +20,7 @@ export class SpeedState {
 /** One state for real driving and a fresh one for each demo run, so they never mix. */
 export function pickState(now) {
   const real = new SpeedState(now); let demo = null;
-  return isDemo => { if (!isDemo) { demo = null; return real; } return demo ??= new SpeedState(now); };
+  const pick = isDemo => { if (!isDemo) { demo = null; return real; } return demo ??= new SpeedState(now); };
+  pick.real = real;  // keeps recording while a demo is shown
+  return pick;
 }

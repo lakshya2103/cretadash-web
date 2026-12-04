@@ -16,7 +16,7 @@ export function createGeo(now = () => performance.now()) {
       // Keep the older fix as the anchor until enough time has passed to measure from it.
       if (!last || t - last.t >= MIN_GAP_MS) last = { c, t };
       if (kmh == null || kmh > MAX_KMH) return;
-      current = { t, kmh, headingDeg: Number.isFinite(c.heading) ? c.heading : null, altitude: Number.isFinite(c.altitude) ? c.altitude : null };
+      current = { t, kmh, headingDeg: Number.isFinite(c.heading) ? c.heading : null, altitude: Number.isFinite(c.altitude) ? c.altitude : null, latitude: c.latitude, longitude: c.longitude };
     },
     reading() {
       if (!current || now() - current.t > FRESH_MS) return null;

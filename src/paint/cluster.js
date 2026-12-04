@@ -110,7 +110,7 @@ function toolbar(c, t, v, acc, u) {
   const rise = dockRise(v.t - v.shownAt), height = t.b - t.t, radius = height / 2.2, dy = (1 - rise) * height * 1.6;
   c.save(); c.translate(0, dy);
   box(c, t.l, t.t, t.r, t.b, radius, { fill: 'rgba(12,16,26,.85)', stroke: 'rgba(255,255,255,.27)', width: Math.max(1, 1.2 * u) });
-  const items = [['style', 'STYLE'], ['demo', 'DEMO'], ['night', 'NIGHT'], ['full', 'FULL']], w = (t.r - t.l) / items.length;
+  const items = [['style', 'STYLE'], ['demo', 'DEMO'], ['night', 'NIGHT'], ['full', 'FULL'], ['home', 'TILES']], w = (t.r - t.l) / items.length;
   const hits = items.map(([id, label], i) => {
     const left = t.l + i * w, cx = left + w / 2, on = (id === 'demo' && v.demo) || (id === 'night' && v.night);
     const since = v.pressedAt[i] < 0 ? -1 : v.t - v.pressedAt[i];
@@ -136,6 +136,8 @@ function icon(c, id, on, cx, cy, r, ink) {
   } else if (id === 'night') {
     c.beginPath(); c.arc(cx, cy, r * .9, .25, Math.PI * 1.55); c.quadraticCurveTo(cx - r * .25, cy + r * .35, cx + r * .87, cy + r * .22); c.closePath();
     if (on) { c.fillStyle = ink; c.fill(); } else { c.strokeStyle = ink; c.lineWidth = w; c.stroke(); }
+  } else if (id === 'home') {
+    for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) box(c, cx + sx * r * .5 - r * .35, cy + sy * r * .5 - r * .35, cx + sx * r * .5 + r * .35, cy + sy * r * .5 + r * .35, r * .1, { stroke: ink, width: w });
   } else { // full screen corners
     for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
       line(c, cx + sx * r, cy + sy * r * .8, cx + sx * r * .4, cy + sy * r * .8, ink, w, 'round');
