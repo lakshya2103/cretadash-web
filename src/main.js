@@ -20,6 +20,14 @@ const weather = createWeather((...a) => fetch(...a));
 const app = createApp({ now: () => performance.now(), settings: load(storage), save: s => save(storage, s) });
 const panel = createPanel(document.getElementById('panel'));
 let hits = [], permission = 'asking', lock = null, countedKm = 0, countedAt = 0;
+// Only one open tab adds distance and trips; another takes over when it closes.
+let recording = !navigator.locks;
+navigator.locks?.request('cretadash-record', () => { book.refresh(); recording = true; return new Promise(() => {}); });
+addEventListener('storage', e => {
+  book.refresh();
+  if (e.key === 'cretadash.log.activeTrip' && e.newValue === 'null') book.dropTrip();
+  if (e.key === 'cretadash.v1') app.sync(load(storage));
+});
 
 const messages = {
   asking: 'Allow location to see your speed, or tap DEMO.',
@@ -45,6 +53,7 @@ function record() {
   const t = performance.now();
   if (t - countedAt < 1000) return;
   countedAt = t;
+  if (!recording) { countedKm = real.tripKm; return; }
   const km = Math.max(0, real.tripKm - countedKm); countedKm = real.tripKm;
   book.addGpsKm(km); book.drive(reading?.kmh ?? 0, km);
   if (reading && !app.view.demo && app.view.pages.some(p => p.tiles.some(x => x.type === 'WEATHER'))) weather.refresh(reading.latitude, reading.longitude);
@@ -71,7 +80,8 @@ canvas.addEventListener('pointerup', e => {
   const dx = e.clientX - down.x, dy = e.clientY - down.y; down = null;
   if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) return act(dx < 0 ? 'following' : 'previous');
   if (Math.hypot(dx, dy) > 20) return;
-  const hit = hits.find(h => e.clientX >= h.l && e.clientX <= h.r && e.clientY >= h.t && e.clientY <= h.b);
+  const area = canvas.getBoundingClientRect(), x = e.clientX - area.left, y = e.clientY - area.top;
+  const hit = hits.find(h => x >= h.l && x <= h.r && y >= h.t && y <= h.b);
   if (hit) act(hit.id); else app.act('close');
 });
 addEventListener('keydown', e => {
@@ -82,7 +92,7 @@ addEventListener('keydown', e => {
 });
 
 function frame() {
-  const dpr = window.devicePixelRatio || 1, w = window.innerWidth, h = window.innerHeight;
+  const dpr = window.devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;
   if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const t = performance.now(), view = app.view, reading = geo.reading(), state = drive(view.demo);

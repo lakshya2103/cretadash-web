@@ -33,7 +33,7 @@ test('trip, max and average ignore standing time', () => {
 });
 test('no reading and long gaps add no distance', () => {
   let t = 1000; const s = new SpeedState(() => t); s.sample(50); t += 600000; s.sample(50);
-  assert.ok(s.tripKm <= 50 * 2 / 3600 + 1e-9); t += 1000; s.sample(null); assert.equal(s.history.length, 2);
+  assert.ok(s.tripKm <= 50 * 2 / 3600 + 1e-9); t += 1000; s.sample(null); assert.equal(s.history.at(-1), null);
 });
 test('fixes too close together do not invent a high speed', () => {
   const { g, at } = geo(); g.accept(fix(27)); at(1300); g.accept(fix(27.00015)); assert.equal(g.reading(), null);

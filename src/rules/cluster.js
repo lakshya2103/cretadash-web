@@ -38,7 +38,7 @@ const clamp = v => Math.min(1, Math.max(0, v));
 export function graphPoints(history, maxKmh) {
   if (history.length < 2 || !(maxKmh > 0)) return [];
   const recent = history.slice(-HISTORY_CAP), n = recent.length;
-  return recent.map((v, i) => [clamp((HISTORY_CAP - n + i) / (HISTORY_CAP - 1)), clamp(v / maxKmh)]);
+  return recent.map((v, i) => [clamp((HISTORY_CAP - n + i) / (HISTORY_CAP - 1)), v == null ? null : clamp(v / maxKmh)]);
 }
 export const pageSlots = tilePages => tilePages + 1;
 export const statLabel = (v, decimals) => Number.isFinite(v) ? v.toFixed(Math.max(0, decimals)) : '--';

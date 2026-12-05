@@ -20,6 +20,7 @@ export function openGarage(panel, { book, app }, start = 'fuel') {
     const num = i => i.input.value === '' ? NaN : Number(i.input.value);
     body.append(el('nav', { className: 'row' }, ...Object.entries(TABS).map(([k, label]) => button(label, () => { tab = k; message = ''; redraw(); }, k === tab ? 'primary' : ''))),
       el('p', { className: 'warn', textContent: message, role: 'status' }));
+    if (book.damaged().length) body.append(el('p', { className: 'warn', textContent: `Some stored entries could not be read (${book.damaged().join(', ')}). A copy is kept in this browser before anything is written over them.` }));
     if (tab === 'fuel') {
       const o = number('Odometer (km)', { required: true }), l = number('Litres', { required: true }), cost = number('Cost (₹)', { required: true }), full = field('Full tank', { type: 'checkbox', checked: true });
       const e = economy(book.list('fuel'));

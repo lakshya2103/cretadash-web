@@ -12,9 +12,15 @@ export function createGeo(now = () => performance.now()) {
       const t = now();
       if (!(c.accuracy <= MAX_ACCURACY_M)) return;
       let kmh = Number.isFinite(c.speed) && c.speed >= 0 ? c.speed * 3.6 : null;
-      if (kmh == null && last && t - last.t >= MIN_GAP_MS && t - last.t <= MAX_GAP_MS) kmh = distanceKm(last.c, c) / ((t - last.t) / 3600000);
-      // Keep the older fix as the anchor until enough time has passed to measure from it.
-      if (!last || t - last.t >= MIN_GAP_MS) last = { c, t };
+      let moved = true;
+      if (kmh == null && last && t - last.t >= MIN_GAP_MS && t - last.t <= MAX_GAP_MS) {
+        const km = distanceKm(last.c, c);
+        // A shift smaller than the error of either fix may be pure noise, so it measures nothing.
+        moved = km * 1000 > Math.max(c.accuracy, last.c.accuracy);
+        if (moved) kmh = km / ((t - last.t) / 3600000);
+      }
+      // Keep the older fix as the anchor until there is enough time and distance to measure from it.
+      if (!last || t - last.t > MAX_GAP_MS || (t - last.t >= MIN_GAP_MS && moved)) last = { c, t };
       if (kmh == null || kmh > MAX_KMH) return;
       current = { t, kmh, headingDeg: Number.isFinite(c.heading) ? c.heading : null, altitude: Number.isFinite(c.altitude) ? c.altitude : null, latitude: c.latitude, longitude: c.longitude };
     },

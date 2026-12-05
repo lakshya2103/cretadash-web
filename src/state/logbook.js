@@ -9,12 +9,27 @@ export function createLogbook(storage, now = () => Date.now()) {
   const put = (k, v) => { try { storage.setItem(PREFIX + k, v); return true; } catch { return false; } };
   const json = k => { try { return JSON.parse(raw(k)); } catch { return null; } };
   const cache = new Map();
+  const damaged = new Set();
   const list = key => {
-    if (!cache.has(key)) { const a = json(key); cache.set(key, Array.isArray(a) ? a.filter(j => validEntry(key, j)) : []); }
+    if (!cache.has(key)) {
+      const a = json(key), good = Array.isArray(a) ? a.filter(j => validEntry(key, j)) : [], text = raw(key);
+      if (text !== null && (!Array.isArray(a) || good.length !== a.length)) damaged.add(key);
+      cache.set(key, good);
+    }
     return cache.get(key);
   };
-  const write = (key, items) => { if (!put(key, JSON.stringify(items))) return false; cache.set(key, items); return true; };
-  let gpsKm = Number(json('gpsTotalKm')) || 0, savedKm = gpsKm;
+  /** What is stored right now, so that a change made in another tab is built on, not lost. */
+  const latest = key => { cache.delete(key); return list(key); };
+  const write = (key, items) => {
+    // Keep a copy of anything unreadable before it is written over.
+    if (damaged.has(key) && !put(`${key}.damaged`, raw(key))) return false;
+    if (!put(key, JSON.stringify(items))) return false;
+    damaged.delete(key); cache.set(key, items); return true;
+  };
+  const storedKm = () => Number(json('gpsTotalKm')) || 0;
+  let savedKm = storedKm(), pendingKm = 0;
+  const totalKm = () => savedKm + pendingKm;
+  const flushKm = () => { const next = storedKm() + pendingKm; if (put('gpsTotalKm', String(next))) { savedKm = next; pendingKm = 0; } };
   const saved = json('activeTrip');
   const recorder = new TripRecorder(saved && validEntry('trips', { ...saved, id: 'x', end: saved.lastMove }) ? saved : null);
   let savedAt = 0;
@@ -22,15 +37,20 @@ export function createLogbook(storage, now = () => Date.now()) {
     list,
     save(key, item) {
       const entry = { ...item, id: item.id ?? newId() };
-      return validEntry(key, entry) && write(key, [...list(key).filter(x => x.id !== entry.id), entry]);
+      return validEntry(key, entry) && write(key, [...latest(key).filter(x => x.id !== entry.id), entry]);
     },
-    remove: (key, id) => write(key, list(key).filter(x => x.id !== id)),
-    gpsKm: () => gpsKm,
-    addGpsKm(km) { if (km > 0) gpsKm += km; if (gpsKm - savedKm >= .05 && put('gpsTotalKm', String(gpsKm))) savedKm = gpsKm; },
-    setOdometer(km) { put('gpsTotalKm', String(gpsKm)); return api.save('odometer', { km, at: now(), gps: gpsKm }); },
+    remove: (key, id) => write(key, latest(key).filter(x => x.id !== id)),
+    gpsKm: totalKm,
+    addGpsKm(km) { if (km > 0) pendingKm += km; if (pendingKm >= .05) flushKm(); },
+    setOdometer(km) { flushKm(); return api.save('odometer', { km, at: now(), gps: totalKm() }); },
+    /** Call when another tab has changed storage. */
+    refresh() { cache.clear(); damaged.clear(); savedKm = storedKm(); },
+    /** Another tab restored a backup: forget the trip in progress here. */
+    dropTrip() { recorder.active = null; pendingKm = 0; },
+    damaged: () => ['fuel', 'odometer', 'service', 'notes', 'expenses', 'trips'].filter(k => { list(k); return damaged.has(k) || raw(`${k}.damaged`) !== null; }),
     odometer() {
       const last = [...list('odometer')].sort((a, b) => b.at - a.at)[0];
-      return last ? last.km + Math.max(0, gpsKm - (last.gps ?? gpsKm)) : null;
+      return last ? last.km + Math.max(0, totalKm() - (last.gps ?? totalKm())) : null;
     },
     daysLeft(item) {
       if (!item.dueDate) return null;
@@ -73,7 +93,7 @@ export function createLogbook(storage, now = () => Date.now()) {
       return rows.join('\n');
     },
     backup(settings) {
-      return JSON.stringify({ app: 'CretaDash', ...settings, gpsTotalKm: gpsKm, ...Object.fromEntries(LISTS.map(k => [k, list(k)])) }, null, 2);
+      return JSON.stringify({ app: 'CretaDash', ...settings, gpsTotalKm: totalKm(), ...Object.fromEntries(LISTS.map(k => [k, list(k)])) }, null, 2);
     },
     /** Replaces the logbook. Throws, leaving everything as it was, if the file or storage fails. Returns the settings in the file. */
     restore(textValue) {
@@ -90,11 +110,13 @@ export function createLogbook(storage, now = () => Date.now()) {
       const writes = [...logs.map(([k, a]) => [k, JSON.stringify(a)]), ['gpsTotalKm', String(j.gpsTotalKm)], ['activeTrip', 'null']];
       const before = writes.map(([k]) => [k, raw(k)]);
       if (!writes.every(([k, v]) => put(k, v))) {
-        for (const [k, v] of before) { if (v === null) { try { storage.removeItem(PREFIX + k); } catch { /* blocked */ } } else put(k, v); }
+        // Free all the new values first, otherwise the old ones may not fit back.
+        for (const [k] of writes) { try { storage.removeItem(PREFIX + k); } catch { /* blocked */ } }
+        const back = before.map(([k, v]) => v === null || put(k, v)).every(Boolean);
         cache.clear();
-        throw new Error('This browser’s storage is full or blocked. Nothing was changed.');
+        throw new Error(back ? 'This browser’s storage is full or blocked. Nothing was changed.' : 'Storage failed part way. Restore your backup file again after freeing space.');
       }
-      cache.clear(); gpsKm = savedKm = j.gpsTotalKm; recorder.active = null;
+      cache.clear(); damaged.clear(); savedKm = j.gpsTotalKm; pendingKm = 0; recorder.active = null;
       return { pages, theme: j.theme, backdrop: j.backdrop, tileStyle: j.tileStyle, clusterStyle: j.clusterStyle };
     },
   };

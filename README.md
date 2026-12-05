@@ -8,6 +8,8 @@ A landscape GPS speed cluster that runs in the browser. For passengers.
 
 **Not possible in a browser:** car speed data, Android Auto, music, calendar. GPS stops if the tab is in the background.
 
+**Shared address:** other sites published under the same GitHub account share this web address and could read what this app stores.
+
 **Privacy:** your logbook and settings stay in this browser. The only data sent out is your position rounded to two decimals (about 1 km) to Open-Meteo, when a page has the Weather tile.
 
 Keys: left and right change page, up and down change cluster style, `G` garage, `C` customise, `S` style picker, `D` demo, `N` night, `F` full screen.

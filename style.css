@@ -1,10 +1,12 @@
 html, body { margin: 0; height: 100%; overflow: hidden; background: #05070D; color: #F0F4FA; font-family: system-ui, sans-serif; }
-#screen { display: block; width: 100vw; height: 100vh; height: 100dvh; touch-action: manipulation; user-select: none; }
+:root { --safe-t: env(safe-area-inset-top, 0px); --safe-r: env(safe-area-inset-right, 0px); --safe-b: env(safe-area-inset-bottom, 0px); --safe-l: env(safe-area-inset-left, 0px); }
+/* The drawing stays clear of notches and the home bar. */
+#screen { display: block; position: fixed; top: var(--safe-t); left: var(--safe-l); width: calc(100% - var(--safe-l) - var(--safe-r)); height: calc(100% - var(--safe-t) - var(--safe-b)); touch-action: manipulation; user-select: none; }
 #rotate { display: none; z-index: 2; }
 @media (orientation: portrait) and (max-width: 700px) {
   #rotate { display: flex; position: fixed; inset: 0; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; background: #05070D; }
 }
-#panel { position: fixed; inset: 0; overflow: auto; background: #0A0D15; padding: 0 16px 32px; user-select: text; }
+#panel { position: fixed; inset: 0; overflow: auto; background: #0A0D15; padding: var(--safe-t) calc(16px + var(--safe-r)) calc(32px + var(--safe-b)) calc(16px + var(--safe-l)); user-select: text; }
 #panel[hidden] { display: none; }
 #panel header { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; background: #0A0D15; padding: 8px 0; }
 h1 { font-size: 20px; margin: 0; } h2 { font-size: 15px; color: #A7B0C2; margin: 18px 0 8px; }
@@ -17,5 +19,5 @@ button { cursor: pointer; } .primary { background: #12776B; border-color: #2DD4B
 .item { display: flex; gap: 8px; align-items: center; border-bottom: 1px solid #222A3D; padding: 8px 0; }
 .item > div { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
 small { color: #A7B0C2; } .warn { color: #F59E0B; min-height: 1.2em; }
-#update { position: fixed; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 3; }
+#update { position: fixed; left: 50%; bottom: calc(8px + var(--safe-b)); transform: translateX(-50%); z-index: 3; }
 #update[hidden] { display: none; }

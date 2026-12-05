@@ -18,6 +18,8 @@ export function createApp({ now, settings, save }) {
   };
   const api = {
     view, onCluster, go, current, saveFailed: () => failed,
+    /** Another tab saved settings: show them without writing back. */
+    sync(raw) { const next = clean(raw, current()), was = onCluster(); Object.assign(view, next, { style: clusterStyleOf(next.style) }); view.page = was ? view.pages.length : Math.min(view.page, view.pages.length); },
     set(key, value) { Object.assign(view, { [key]: key === 'style' ? clusterStyleOf(value, view.style) : value }); keep(); },
     edit(change) {
       const pages = structuredClone(view.pages); change(pages);

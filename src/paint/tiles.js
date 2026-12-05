@@ -2,7 +2,7 @@
 import { pack, TYPES, THEMES } from '../rules/tiles.js';
 import { HUES, canDot } from '../rules/glow.js';
 import { statLabel, speedText, driveTime, graphPoints, compassMarks } from '../rules/cluster.js';
-import { rgba, text, measure, box, line, circle, arc, dotDigits } from './kit.js';
+import { trace, rgba, text, measure, box, line, circle, arc, dotDigits } from './kit.js';
 import { drawDial } from './dials.js';
 const WHITE = '#F0F4FA', SOFT = '#A7B0C2', AMBER = '#F59E0B';
 const money = v => `₹${Math.round(v).toLocaleString('en-IN')}`;
@@ -40,8 +40,8 @@ function lines(c, o, rows, empty) {
 function spark(c, o, history, max, color) {
   const { x, y, w, h, k } = o, points = graphPoints(history, Math.max(60, max));
   if (!points.length) return;
-  c.beginPath(); points.forEach(([px, py], i) => c[i ? 'lineTo' : 'moveTo'](x + 18 * k + px * (w - 36 * k), y + h - 46 * k - py * h * .3));
-  c.strokeStyle = rgba(color, .55); c.lineWidth = 3 * k; c.stroke();
+  c.strokeStyle = rgba(color, .55); c.lineWidth = 3 * k;
+  trace(c, points, px => x + 18 * k + px * (w - 36 * k), py => y + h - 46 * k - py * h * .3);
 }
 
 const DRAW = {
@@ -97,7 +97,7 @@ export function drawTiles(c, w, h, view, data, now) {
     const cols = { SMALL: [1, 1], WIDE: [2, 1], LARGE: [2, 2], XL: [3, 2], FULL: [4, 2] }[cell.size];
     const tw = cw * cols[0] + gap * (cols[0] - 1), th = ch * cols[1] + gap * (cols[1] - 1), accent = glow ? hue.accent : theme.primary;
     c.save();
-    c.beginPath(); c.roundRect(tx, ty, tw, th, 28 * k); c.clip();
+    box(c, tx, ty, tx + tw, ty + th, 28 * k); c.clip();
     if (glow) {
       const g = c.createLinearGradient(tx, ty, tx, ty + th); g.addColorStop(0, hue.top); g.addColorStop(1, hue.bottom); c.fillStyle = g; c.fillRect(tx, ty, tw, th);
       const r = c.createRadialGradient(tx + tw / 2, ty + th * 1.12, 0, tx + tw / 2, ty + th * 1.12, Math.max(tw * .7, th)); r.addColorStop(0, rgba(hue.glow, .75)); r.addColorStop(1, rgba(hue.glow, 0)); c.fillStyle = r; c.fillRect(tx, ty, tw, th);

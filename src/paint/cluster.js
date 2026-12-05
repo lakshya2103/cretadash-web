@@ -1,6 +1,6 @@
 // The Cluster page, ported from ClusterPaint.kt. Draws from a plain view object and returns tap targets.
 import { STYLES, clusterLayout, signalBars, driveTime, compassMarks, graphPoints, statLabel, liveLabel, dimAlpha, pressScale, dockRise } from '../rules/cluster.js';
-import { rgba, text, measure, box, line, circle, arc } from './kit.js';
+import { trace, rgba, text, measure, box, line, circle, arc } from './kit.js';
 import { drawDial } from './dials.js';
 const WHITE = '#F0F4FA', SOFT = '#96A0B4', AMBER = '#F59E0B';
 const sized = (base, u, min) => Math.max(base * u, min);
@@ -84,8 +84,8 @@ function graph(c, g, v, acc, u) {
   const points = graphPoints(v.history, Math.max(60, v.maxKmh));
   if (!points.length) line(c, g.l + width / 2, bottom, g.r, bottom, acc, Math.max(2, 2.4 * u));
   else {
-    c.beginPath(); points.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](g.l + x * width, bottom - y * (bottom - top)));
-    c.strokeStyle = acc; c.lineWidth = Math.max(2, 2.4 * u); c.stroke();
+    c.strokeStyle = acc; c.lineWidth = Math.max(2, 2.4 * u);
+    trace(c, points, x => g.l + x * width, y => bottom - y * (bottom - top));
   }
   text(c, `PEAK ${statLabel(v.maxKmh, 0)}`, g.l, g.b - ls * .3, ls, SOFT, { weight: 700, maxWidth: width * .55 });
   text(c, '-2:00 → NOW', g.r, g.b - ls * .3, ls, SOFT, { weight: 700, align: 'right', maxWidth: width * .45 });

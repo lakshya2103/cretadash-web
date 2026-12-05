@@ -10,14 +10,29 @@ export function measure(c, s, size, weight = 400) { c.font = font(size, weight);
 export function text(c, s, x, y, size, color, { weight = 400, align = 'left', maxWidth = 0 } = {}) {
   c.font = font(size, weight); c.fillStyle = color; c.textAlign = align; c.textBaseline = 'alphabetic';
   let shown = s;
-  if (maxWidth > 0 && c.measureText(s).width > maxWidth) {
-    while (shown.length > 1 && c.measureText(shown + '…').width > maxWidth) shown = shown.slice(0, -1);
-    shown += '…';
+  if (maxWidth > 0) {
+    const head = s.slice(0, 400);  // no tile is wide enough for more
+    if (head !== s || c.measureText(head).width > maxWidth) {
+      let low = 1, high = head.length;
+      while (low < high) { const mid = Math.ceil((low + high) / 2); if (c.measureText(head.slice(0, mid) + '…').width <= maxWidth) low = mid; else high = mid - 1; }
+      shown = head.slice(0, low) + '…';
+    }
   }
   c.fillText(shown, x, y);
 }
+/** Draws the history line, lifting the pen over seconds with no reading. */
+export function trace(c, points, px, py) {
+  c.beginPath(); let pen = false;
+  for (const [x, y] of points) { if (y === null) { pen = false; continue; } c[pen ? 'lineTo' : 'moveTo'](px(x), py(y)); pen = true; }
+  c.stroke();
+}
 export function box(c, l, t, r, b, radius, { fill, stroke, width = 1 } = {}) {
-  c.beginPath(); c.roundRect(l, t, r - l, b - t, Math.max(0, radius));
+  c.beginPath();
+  if (c.roundRect) c.roundRect(l, t, r - l, b - t, Math.max(0, radius));
+  else { // iOS before 16
+    const q = Math.max(0, Math.min(radius, (r - l) / 2, (b - t) / 2));
+    c.moveTo(l + q, t); c.arcTo(r, t, r, b, q); c.arcTo(r, b, l, b, q); c.arcTo(l, b, l, t, q); c.arcTo(l, t, r, t, q); c.closePath();
+  }
   if (fill) { c.fillStyle = fill; c.fill(); }
   if (stroke) { c.strokeStyle = stroke; c.lineWidth = width; c.stroke(); }
 }
